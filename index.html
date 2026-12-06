@@ -136,7 +136,7 @@ aside h2{font-size:22px}
 </section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 GameGrid · Esports &amp; Arena Tech</span><span>Support · Shipping · Returns · Warranty</span></div></footer>
+<footer><div class="wrap"><span>© 2026 GameGrid · Esports &amp; Arena Tech</span><span id="inst" style="color:var(--cyan)">Served by: loading…</span></div></footer>
 
 <div id="shade"></div>
 <aside id="drawer" aria-label="Shopping cart" aria-hidden="true">
@@ -208,7 +208,13 @@ if(d.go){cat=d.go;renderCats();renderGrid()}
 $("open").onclick=function(){drawer(true)};$("close").onclick=$("shade").onclick=function(){drawer(false)};
 document.addEventListener("keydown",function(e){if(e.key=="Escape")drawer(false)});
 $("q").oninput=renderGrid;$("sort").onchange=renderGrid;
-$("checkout").onclick=function(){cart={};renderCart();drawer(false);toast("Order placed. Confirmation sent to your email.")};
+$("checkout").onclick=async function(){
+var items=Object.keys(cart).map(function(i){return{name:P[i][0],qty:cart[i],price:P[i][3]}});
+var total=parseFloat($("tot").textContent.replace(/[$,]/g,""));
+try{var r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:items,total:total})});
+var d=await r.json();if(!r.ok)throw 0;cart={};renderCart();drawer(false);toast("Order #"+d.id+" saved in RDS via "+d.instanceId)}
+catch(e){toast("Could not place order. Try again.")}};
+fetch("/api/info").then(function(r){return r.json()}).then(function(d){$("inst").textContent="Served by "+d.instanceId+" · "+d.az}).catch(function(){$("inst").textContent="Static preview"});
 renderCats();renderGrid();renderCart();
 </script>
 </body>
